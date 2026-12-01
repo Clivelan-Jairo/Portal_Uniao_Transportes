@@ -398,6 +398,11 @@
   .cidades-v2 .city-block ul { max-height: 320px; }
 }
 
+/* Em telas sem hover, o tooltip do mapa não deve ficar preso após um toque. */
+@media (hover: none), (pointer: coarse) {
+  .cidades-v2 .svg-tooltip { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .area-choice,
   .cidades-v2 .svg-map path { transition: none; }

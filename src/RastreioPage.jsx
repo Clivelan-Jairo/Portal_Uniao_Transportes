@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'; // Mantemos o useState para controlar os inputs
+import { useState, useRef } from 'react';
 import './RastreioPage.css';
 
 function RastreioPage() {
@@ -6,33 +6,36 @@ function RastreioPage() {
   const [numeroNota, setNumeroNota] = useState('');
   const [loading, setLoading] = useState(false);
   const [resultHtml, setResultHtml] = useState(null);
-    const [showResult, setShowResult] = useState(false);
-    const [resultSuccess, setResultSuccess] = useState(false);
-    const [resultMessage, setResultMessage] = useState('');
+  const [showResult, setShowResult] = useState(false);
+  const [resultSuccess, setResultSuccess] = useState(false);
+  const [resultMessage, setResultMessage] = useState('');
+  const [formError, setFormError] = useState('');
   const iframeRef = useRef(null);
 
   const handleLimpar = () => {
     setCnpjdest('');
     setNumeroNota('');
+    setFormError('');
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    setFormError('');
 
     if (cnpjdest.trim() === '') {
-      alert('Informe o CNPJ do destinatário.');
+      setFormError('Informe o CPF ou CNPJ do destinatário.');
       return;
     }
 
     if (numeroNota.trim() === '') {
-      alert('Informe pelo menos uma Nota Fiscal.');
+      setFormError('Informe pelo menos uma nota fiscal.');
       return;
     }
 
     // Sanitiza documento (CPF/CNPJ) e valida comprimento permitido
     const docClean = cnpjdest.replace(/\D/g, '');
     if (docClean.length !== 11 && docClean.length !== 14) {
-      alert('Informe um CPF (11 dígitos) ou CNPJ (14 dígitos), somente números.');
+      setFormError('O documento precisa ter 11 dígitos (CPF) ou 14 dígitos (CNPJ).');
       return;
     }
 
@@ -43,7 +46,7 @@ function RastreioPage() {
       .filter(Boolean)
       .join('\n');
     if (nrClean === '') {
-      alert('Informe pelo menos uma Nota Fiscal.');
+      setFormError('Informe pelo menos uma nota fiscal.');
       return;
     }
 
@@ -79,16 +82,11 @@ function RastreioPage() {
           }
         }
         const body = new URLSearchParams();
-        body.append('cnpjdest', docClean);
-        // Alguns endpoints aceitam o nome 'cnpj' em vez de 'cnpjdest'.
-        // Enviamos também para compatibilidade com variações do backend.
         body.append('cnpj', docClean);
+        // O proxy fixa sigla_emp=UNT no servidor para restringir o resultado à União.
         // Enviar cada nota como parâmetro 'nro_nf' (muitos backends esperam esse nome)
         const nrLines = nrClean.split('\n').filter(Boolean);
-        // mantém compatibilidade com o campo antigo
-        body.append('NR', nrClean);
         nrLines.forEach((line) => body.append('nro_nf', line));
-        body.append('urlori', 'https://ssw.inf.br/ajuda/rastreamentodestnf.html');
 
         // Log do payload que será enviado (apenas para depuração local)
         console.log('Rastreio: payload', body.toString());
@@ -164,6 +162,17 @@ function RastreioPage() {
                 </svg>`;
             }
 
+            function formatTrackingDate(value) {
+              const raw = String(value || '').trim();
+              const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+              if (iso) return `${iso[3]}/${iso[2]}/${iso[1]} às ${iso[4]}:${iso[5]}`;
+              const parsed = new Date(raw);
+              if (raw && !Number.isNaN(parsed.getTime())) {
+                return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(parsed);
+              }
+              return raw;
+            }
+
             items.forEach((it, idx) => {
               const data = it.querySelector('data_hora')?.textContent || '';
               const cidade = it.querySelector('cidade')?.textContent || '';
@@ -171,16 +180,20 @@ function RastreioPage() {
               const descricao = it.querySelector('descricao')?.textContent || '';
               const tipo = it.querySelector('tipo')?.textContent || '';
               const iconSvg = pickIconSvg(ocorrencia || tipo);
+              const latestClass = idx === items.length - 1 ? ' is-latest' : '';
               itemsHtml += `
-                <div class="rastreio-item">
+                <div class="rastreio-item${latestClass}"${idx === items.length - 1 ? ' aria-current="step"' : ''}>
                   <div class="rastreio-item-icon">${iconSvg}</div>
                   <div class="rastreio-item-body">
-                    <div class="rastreio-item-head">${escapeHtml(data)} — ${escapeHtml(ocorrencia)}</div>
+                    <time class="rastreio-item-date">${escapeHtml(formatTrackingDate(data))}</time>
+                    <div class="rastreio-item-heading">
+                      <div class="rastreio-item-head">${escapeHtml(ocorrencia || tipo || 'Movimentação registrada')}</div>
+                      ${idx === items.length - 1 ? '<span class="rastreio-current-badge">Última atualização</span>' : ''}
+                    </div>
                     <div class="rastreio-item-desc">${escapeHtml(descricao)}</div>
-                    <div class="rastreio-item-meta">${escapeHtml(cidade)} • ${escapeHtml(tipo)}</div>
+                    <div class="rastreio-item-meta">${escapeHtml(cidade)}${cidade && tipo ? ' · ' : ''}${escapeHtml(tipo)}</div>
                   </div>
                 </div>
-                <div class="rastreio-route-line" aria-hidden></div>
               `;
             });
 
@@ -238,13 +251,7 @@ function RastreioPage() {
         setTimeout(() => { if (iframeRef.current) iframeRef.current.scrollIntoView({ behavior: 'smooth' }); }, 50);
       } catch (err) {
         console.error(err);
-        const msg = (err && err.message) ? String(err.message) : String(err);
-        // Detecta falhas típicas de CORS / network e provê instruções úteis ao usuário/admin
-        if (/failed to fetch|networkerror|cors/i.test(msg)) {
-          alert('Erro de rede/CORS ao consultar API. Verifique se o site aplica uma reescrita/proxy para `/api/*` apontando para o backend (ex.: `https://ssw.inf.br`) ou se o backend permite a origem desta página. Detalhe: ' + msg);
-        } else {
-          alert('Erro ao consultar API: ' + msg);
-        }
+        setFormError('Não foi possível consultar o rastreio agora. Verifique sua conexão e tente novamente.');
       } finally {
         setLoading(false);
       }
@@ -253,109 +260,120 @@ function RastreioPage() {
 
   return (
     <section className="tracking-page">
-      <div className="tracking-bg" aria-hidden="true" />
-      <div className="tracking-noise" aria-hidden="true" />
+      <div className="tracking-page-pattern" aria-hidden="true" />
+      <div className="tracking-shell">
+        <header className="tracking-header">
+          <span className="tracking-eyebrow"><span className="tracking-live-dot" /> Rastreamento de cargas</span>
+          <h1>Acompanhe sua entrega em cada etapa.</h1>
+          <p>Consulte as movimentações das suas notas fiscais com o CPF ou CNPJ do destinatário.</p>
+        </header>
 
-      <div className="container tracking-shell fade-up">
-        <div className="tracking-header">
-          <span className="tracking-eyebrow">Rastreio</span>
-          <h2>Acompanhe suas notas fiscais em tempo real</h2>
-          <p>Informe o CPF/CNPJ do destinatário e as notas fiscais para visualizar o histórico de movimentações com total transparência.</p>
-          <div className="tracking-tags">
-            <span className="tag chip">CPF ou CNPJ</span>
-            <span className="tag chip">Múltiplas notas</span>
-            <span className="tag chip">Histórico detalhado</span>
-          </div>
-        </div>
-
-        <div className="tracking-grid">
-          <div className="tracking-panel tracking-visual">
-            <div className="tracking-visual-media">
-              <img src="/img/rastreio.png" alt="Ilustração para a página de rastreamento" />
-            </div>
-          </div>
-
-          <div className="tracking-panel tracking-form-card">
+        <div className={`tracking-layout${showResult ? ' has-result' : ''}`}>
+          <section className="tracking-form-card" aria-labelledby="tracking-form-title">
             <div className="tracking-form-head">
-              <h3>{showResult ? 'Resultado do rastreio' : 'Consultar rastreio'}</h3>
-              <p>{showResult ? 'Confira o histórico de movimentações abaixo.' : 'Preencha os campos para buscar o status da sua entrega.'}</p>
+              <span className="tracking-step-label">Consulta online</span>
+              <h2 id="tracking-form-title">{showResult ? 'Resultado do rastreio' : 'Localize sua carga'}</h2>
+              <p>{showResult ? 'Veja abaixo as últimas movimentações disponíveis.' : 'Preencha os dados exatamente como aparecem na documentação.'}</p>
             </div>
 
             {!showResult && (
-              <form
-                className="rastreio-form"
-                name="form1"
-                onSubmit={handleSubmit}
-              >
+              <form className="rastreio-form" name="form1" onSubmit={handleSubmit}>
                 <div className="form-group">
-                  <label htmlFor="cnpjdest">CPF ou CNPJ do destinatário:</label>
+                  <label htmlFor="cnpjdest">CPF ou CNPJ do destinatário</label>
                   <input
                     type="text"
                     id="cnpjdest"
                     name="cnpjdest"
                     maxLength="14"
-                    placeholder="Digite apenas números"
+                    placeholder="Digite os 11 ou 14 números"
+                    inputMode="numeric"
+                    autoComplete="off"
                     value={cnpjdest}
                     onChange={(e) => setCnpjdest(e.target.value)}
+                    aria-describedby="document-hint"
                     required
                   />
+                  <small id="document-hint" className="tracking-field-hint">Somente números, sem pontos ou traços.</small>
                 </div>
                 <div className="form-group">
-                  <label htmlFor="numeroNota">Notas Fiscais (uma por linha)</label>
-                  <textarea id="numeroNota" name="NR" rows="5" value={numeroNota} onChange={(e) => setNumeroNota(e.target.value)} required></textarea>
+                  <label htmlFor="numeroNota">Notas fiscais</label>
+                  <textarea
+                    id="numeroNota"
+                    name="NR"
+                    rows="4"
+                    placeholder={'Digite uma nota por linha.\nEx.: 123456'}
+                    value={numeroNota}
+                    onChange={(e) => setNumeroNota(e.target.value)}
+                    aria-describedby="invoice-hint"
+                    required
+                  />
+                  <small id="invoice-hint" className="tracking-field-hint">Você pode consultar várias notas na mesma busca.</small>
                 </div>
 
-                <input type="hidden" name="urlori" value="https://ssw.inf.br/ajuda/rastreamentodestnf.html" />
+                {formError && <p className="tracking-form-error" role="alert">{formError}</p>}
 
                 <div className="form-buttons">
-                  <button type="submit" className="btn-primary">Rastrear</button>
-                  <button type="button" className="btn-secondary" onClick={handleLimpar}>Limpar</button>
+                  <button type="submit" className="btn-primary tracking-submit" disabled={loading}>
+                    {loading ? <><span className="tracking-spinner" aria-hidden="true" /> Consultando...</> : 'Rastrear entrega'}
+                  </button>
+                  <button type="button" className="btn-secondary tracking-clear" onClick={handleLimpar} disabled={loading}>Limpar campos</button>
                 </div>
               </form>
             )}
 
-            {/* Resultado retornado pela API renderizado (substitui o formulário quando showResult=true) */}
-            <div className="rastreio-result">
-              {loading && <p>Carregando resultados...</p>}
+            {loading && <div className="tracking-loading" role="status">Buscando as movimentações da sua entrega...</div>}
 
-              {!loading && showResult && (
-                <div>
-                  {/* aviso de sucesso/erro */}
-                  {resultSuccess ? (
-                    <div className="rastreio-status">
-                      <div className="found-animation" aria-hidden>
-                        <svg className="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
-                          <circle className="checkmark__circle" cx="26" cy="26" r="25" fill="none" stroke="#0a7a2a" strokeWidth="2" />
-                          <path className="checkmark__check" fill="none" stroke="#0a7a2a" strokeWidth="4" d="M14 27l7 7 17-17" />
-                        </svg>
-                      </div>
+            {!loading && showResult && (
+              <div className="tracking-result-content">
+                {resultSuccess ? (
+                  <div className="rastreio-status" aria-label="Rastreio localizado">
+                    <div className="found-animation" aria-hidden="true">
+                      <svg className="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                        <circle className="checkmark__circle" cx="26" cy="26" r="25" fill="none" stroke="#0a7a2a" strokeWidth="2" />
+                        <path className="checkmark__check" fill="none" stroke="#0a7a2a" strokeWidth="4" d="M14 27l7 7 17-17" />
+                      </svg>
                     </div>
-                  ) : (
-                    resultMessage ? (
-                      <div className="rastreio-warning">
-                        {resultMessage}
-                      </div>
-                    ) : null
-                  )}
-
-                  {/* Conteúdo formatado do rastreio */}
-                  <div ref={iframeRef} className="rastreio-result-box" dangerouslySetInnerHTML={{ __html: resultHtml }} />
-
-                  {/* botão para nova consulta (centralizado) */}
-                  <div className="rastreio-new-btn-wrap">
-                    <button className="btn-secondary rastreio-new-btn" onClick={() => {
-                      setShowResult(false);
-                      setResultHtml(null);
-                      setResultSuccess(false);
-                      setResultMessage('');
-                      setCnpjdest('');
-                      setNumeroNota('');
-                    }}>Fazer nova consulta</button>
                   </div>
-                </div>
-              )}
+                ) : resultMessage ? <div className="rastreio-warning">{resultMessage}</div> : null}
+
+                <div ref={iframeRef} className="rastreio-result-box" dangerouslySetInnerHTML={{ __html: resultHtml }} />
+                <button className="tracking-new-search" onClick={() => {
+                  setShowResult(false);
+                  setResultHtml(null);
+                  setResultSuccess(false);
+                  setResultMessage('');
+                  setCnpjdest('');
+                  setNumeroNota('');
+                  setFormError('');
+                }}>Fazer nova consulta</button>
+              </div>
+            )}
+          </section>
+
+          <aside className="tracking-aside" aria-label="Como funciona o rastreamento">
+            <div className="tracking-illustration-card">
+              <div className="tracking-illustration-heading">
+                <span className="tracking-illustration-kicker">União Transportes</span>
+                <h2>Da origem ao destino, com você.</h2>
+              </div>
+              <img
+                className="tracking-hero-image"
+                src="/img/rastreio.png"
+                alt="Pessoa acompanhando informações de entrega pelo notebook"
+                loading="lazy"
+              />
             </div>
-          </div>
+
+            <div className="tracking-howto">
+              <h3>Como consultar</h3>
+              <ol>
+                <li><span>1</span><div><strong>Informe o documento</strong><small>CPF ou CNPJ do destinatário.</small></div></li>
+                <li><span>2</span><div><strong>Digite as notas fiscais</strong><small>Uma por linha, se houver mais de uma.</small></div></li>
+                <li><span>3</span><div><strong>Consulte as movimentações</strong><small>Confira os registros disponíveis para a carga.</small></div></li>
+              </ol>
+              <a className="tracking-help-link" href="/contato">Precisa de ajuda? Fale com a equipe <span aria-hidden="true">→</span></a>
+            </div>
+          </aside>
         </div>
       </div>
     </section>

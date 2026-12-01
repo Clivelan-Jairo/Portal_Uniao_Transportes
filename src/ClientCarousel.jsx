@@ -21,6 +21,7 @@ export default function ClientCarousel({ items = logos, speed = 36 }) {
   const containerRef = useRef(null);
   const trackRef = useRef(null);
   const rafRef = useRef(null);
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
   const allItems = [...items, ...items]; // duplicate for seamless loop
 
@@ -29,7 +30,7 @@ export default function ClientCarousel({ items = logos, speed = 36 }) {
     const container = containerRef.current;
     if (!track || !container) return;
 
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (reducedMotion) {
       track.style.transform = 'translateX(0)';
       return;
     }
@@ -68,7 +69,7 @@ export default function ClientCarousel({ items = logos, speed = 36 }) {
       cancelAnimationFrame(rafRef.current);
       window.removeEventListener('resize', onResize);
     };
-  }, [items, speed]);
+  }, [items, speed, reducedMotion]);
 
   return (
     <section className="clients-carousel" aria-labelledby="clients-title">
@@ -76,7 +77,7 @@ export default function ClientCarousel({ items = logos, speed = 36 }) {
         <h2 id="clients-title">Empresas que confiam na União</h2>
         <p>Relações de confiança que movem negócios e conectam regiões.</p>
       </div>
-      <div className="clients-marquee" ref={containerRef}>
+      <div className={`clients-marquee${reducedMotion ? ' clients-marquee-static' : ''}`} ref={containerRef}>
         <div className="carousel-track" ref={trackRef}>
           {allItems.map((src, i) => (
             <div className="carousel-item" key={`${src}:${i}`} aria-hidden={i >= items.length ? 'true' : undefined}>

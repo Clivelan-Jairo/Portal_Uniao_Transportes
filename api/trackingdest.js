@@ -4,6 +4,8 @@
 
 import { XMLParser } from 'fast-xml-parser';
 
+const TRACKING_COMPANY = 'UNT';
+
 export default async function handler(req, res) {
   // Permite OPTIONS pré-voo (útil se o browser enviar preflight)
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -36,9 +38,32 @@ export default async function handler(req, res) {
       req.on('error', err => reject(err));
     });
 
+    // A sigla é definida no servidor, nunca confiamos no valor enviado pelo browser.
+    const requestContentType = String(req.headers['content-type'] || 'application/x-www-form-urlencoded;charset=UTF-8');
+    let forwardedBody = bodyText;
+    if (requestContentType.includes('application/json')) {
+      let payload;
+      try {
+        payload = bodyText ? JSON.parse(bodyText) : {};
+      } catch {
+        return res.status(400).json({ error: 'Corpo JSON inválido.' });
+      }
+      if (!payload || Array.isArray(payload) || typeof payload !== 'object') {
+        return res.status(400).json({ error: 'Corpo da requisição inválido.' });
+      }
+      payload.sigla_emp = TRACKING_COMPANY;
+      forwardedBody = JSON.stringify(payload);
+    } else if (requestContentType.includes('application/x-www-form-urlencoded')) {
+      const params = new URLSearchParams(bodyText);
+      params.set('sigla_emp', TRACKING_COMPANY);
+      forwardedBody = params.toString();
+    } else {
+      return res.status(415).json({ error: 'Formato de requisição não suportado pelo proxy.' });
+    }
+
     const forwardHeaders = {};
     // Encaminha Content-Type se presente
-    if (req.headers['content-type']) forwardHeaders['Content-Type'] = req.headers['content-type'];
+    forwardHeaders['Content-Type'] = requestContentType;
     // Encaminha Accept se presente
     if (req.headers['accept']) forwardHeaders['Accept'] = req.headers['accept'];
     // Se GET com query, forçamos urlencoded
@@ -47,7 +72,7 @@ export default async function handler(req, res) {
     const upstream = await fetch(target, {
       method: req.method === 'GET' ? 'POST' : req.method,
       headers: forwardHeaders,
-      body: bodyText || undefined,
+      body: forwardedBody || undefined,
     });
 
     const respText = await upstream.text();

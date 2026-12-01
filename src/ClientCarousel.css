@@ -103,4 +103,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .carousel-track { will-change: auto; }
+  .clients-marquee-static {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+    touch-action: pan-x;
+    scrollbar-width: none;
+  }
+  .clients-marquee-static::-webkit-scrollbar { display: none; }
+  .clients-marquee-static .carousel-track { transform: none !important; }
 }

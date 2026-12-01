@@ -1,0 +1,114 @@
+.our-numbers {
+  --numbers-ink: #092b4c;
+  --numbers-blue: #0753a5;
+  --numbers-cyan: #20bdc8;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(3.5rem, 6vw, 5rem) 1.5rem 2.5rem;
+  color: var(--numbers-ink);
+  background: #fff;
+  scroll-margin-top: calc(var(--header-height, 90px) + 16px);
+}
+
+.our-numbers-pattern {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: .65;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, transparent 47%, rgba(32, 189, 200, .055) 47.3% 52.7%, transparent 53%) 0 0 / 250px 220px,
+    repeating-linear-gradient(0deg, transparent 0 54px, rgba(7, 83, 165, .025) 55px 56px);
+}
+
+.our-numbers-inner { width: min(100%, 1480px); margin: 0 auto; }
+.our-numbers-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin: 0 0 clamp(2rem, 4vw, 3rem);
+}
+.our-numbers-heading-copy { flex: 0 1 auto; }
+.our-numbers-eyebrow { color: var(--numbers-blue); font-size: .74rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+.our-numbers-heading h2 { margin: .3rem 0 0; color: var(--numbers-ink); font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 750; letter-spacing: -.04em; line-height: 1.1; }
+.our-numbers-heading > p { max-width: 400px; margin: 0 0 .15rem; color: #60758a; font-size: .98rem; line-height: 1.5; }
+
+.our-numbers-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.number-card {
+  display: flex;
+  min-width: 0;
+  min-height: 112px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  padding: .75rem .65rem;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.number-card + .number-card { border-left: 1px solid rgba(7, 83, 165, .14); }
+.our-numbers.is-visible .number-card { animation: number-item-in 650ms cubic-bezier(.2,.75,.25,1) calc(var(--card-index) * 90ms) forwards; }
+@keyframes number-item-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+
+.number-card-value {
+  display: flex;
+  min-height: 1em;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: .1em;
+  color: var(--numbers-blue);
+  font-size: clamp(1.8rem, 2.65vw, 2.55rem);
+  font-weight: 750;
+  letter-spacing: -.06em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.number-card-count { min-width: 0; }
+.number-card-unit { color: var(--numbers-cyan); font-size: .58em; font-weight: 750; letter-spacing: -.025em; }
+.number-card-unit-plus { font-size: .78em; margin-left: -.08em; }
+.number-card h3 { max-width: 180px; margin: 0; color: var(--numbers-ink); font-size: clamp(.74rem, .95vw, .86rem); font-weight: 700; line-height: 1.35; text-transform: uppercase; }
+.our-numbers-note { margin: 1.15rem 0 0; color: #6b7f92; font-size: .73rem; text-align: right; }
+
+@media (max-width: 1100px) {
+  .our-numbers-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 1rem; }
+  .number-card { min-height: 100px; }
+  .number-card:nth-child(4) { border-left: 0; }
+  .number-card:nth-child(4),
+  .number-card:nth-child(5),
+  .number-card:nth-child(6) { border-top: 1px solid rgba(7, 83, 165, .14); }
+}
+
+@media (max-width: 650px) {
+  .our-numbers { padding: 4rem 1rem 2rem; }
+  .our-numbers-heading { align-items: flex-start; flex-direction: column; gap: .55rem; margin-bottom: 1.5rem; }
+  .our-numbers-heading > p { font-size: .9rem; }
+  .our-numbers-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 0; }
+  .number-card { min-height: 94px; padding: .75rem .35rem; }
+  .number-card:nth-child(3),
+  .number-card:nth-child(5) { border-left: 0; }
+  .number-card:nth-child(3),
+  .number-card:nth-child(4),
+  .number-card:nth-child(5),
+  .number-card:nth-child(6) { border-top: 1px solid rgba(7, 83, 165, .14); }
+  .number-card-value { font-size: clamp(1.7rem, 7vw, 2.1rem); }
+  .number-card h3 { font-size: .72rem; }
+  .our-numbers-note { font-size: .68rem; }
+}
+
+@media (max-width: 360px) {
+  .number-card-value { font-size: 1.55rem; }
+  .number-card h3 { font-size: .66rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .number-card { opacity: 1; transform: none; animation: none !important; }
+}
