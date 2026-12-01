@@ -9,6 +9,7 @@ import ContatoPage from './ContatoPage';
 import SobrePage from './SobrePage';
 import RastreioPage from './RastreioPage';
 import ScrollToTop from './ScrollToTop';
+import "./refresh.css";
 
 function App() {
   const location = useLocation();

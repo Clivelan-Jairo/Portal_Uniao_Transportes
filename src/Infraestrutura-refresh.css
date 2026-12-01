@@ -1,0 +1,188 @@
+/* Teste visual: página de infraestrutura */
+.infraestrutura {
+  --infra-ink: #092b4c;
+  --infra-blue: #0753a5;
+  --infra-muted: #637589;
+  background: #f6f8fb;
+}
+
+.infraestrutura-header {
+  display: flex;
+  min-height: 340px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0;
+  padding: calc(var(--header-height, 90px) + 3.5rem) 2rem 4rem;
+  isolation: isolate;
+}
+
+.infraestrutura-bg {
+  z-index: 0;
+  background:
+    linear-gradient(90deg, rgba(4, 28, 51, 0.84), rgba(4, 28, 51, 0.52) 55%, rgba(4, 28, 51, 0.2)),
+    url('/img/infraestrutura/filial-belem.jpg') center 53% / cover no-repeat;
+}
+
+.infraestrutura-noise { display: none; }
+
+.infraestrutura-header-content {
+  width: min(100%, 1200px);
+  text-align: left;
+}
+
+.infraestrutura-header h1 {
+  max-width: 760px;
+  margin-bottom: 0.7rem;
+  font-size: clamp(2.5rem, 5vw, 4.2rem);
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+  text-shadow: 0 3px 22px rgba(0, 0, 0, 0.25);
+  animation: none;
+}
+
+.infraestrutura-header p {
+  max-width: 560px;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.9);
+  animation: none;
+}
+
+.infraestrutura-container {
+  max-width: 1280px;
+  padding: 4.75rem 2rem 2rem;
+}
+
+.video-section { margin-bottom: 5rem; }
+
+.video-section h2,
+.imagens-section h2 {
+  margin-bottom: 1.75rem;
+  color: var(--infra-ink);
+  font-size: clamp(1.8rem, 3vw, 2.35rem);
+  letter-spacing: -0.035em;
+}
+
+.video-section h2::after,
+.imagens-section h2::after {
+  background: var(--brand-cyan, #20bdc8);
+}
+
+.video-card {
+  grid-template-columns: minmax(250px, 0.72fr) minmax(0, 1.28fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+
+.video-intro {
+  max-width: 390px;
+  padding: 0.5rem 0;
+}
+
+.video-kicker {
+  display: inline-block;
+  margin-bottom: 0.8rem;
+  color: var(--infra-blue);
+  font-size: 0.76rem;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.video-intro h3 {
+  margin: 0 0 0.85rem;
+  color: var(--infra-ink);
+  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+  font-weight: 750;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+}
+
+.video-lead {
+  max-width: 360px;
+  color: var(--infra-muted);
+  font-size: 1rem;
+  line-height: 1.75;
+  text-align: left;
+}
+
+.video-wrapper {
+  min-height: 0;
+  border-radius: 18px;
+  box-shadow: 0 18px 44px rgba(9, 43, 76, 0.14);
+}
+
+.video-wrapper iframe { border-radius: 18px; }
+
+.imagens-section { margin-top: 0; }
+
+.imagens-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.imagem-card {
+  border: 1px solid rgba(9, 43, 76, 0.08);
+  border-radius: 15px;
+  box-shadow: 0 8px 26px rgba(9, 43, 76, 0.07);
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+
+.imagem-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 34px rgba(9, 43, 76, 0.12);
+}
+
+.imagem-card img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.imagem-card h3 {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 1rem 1.15rem;
+  color: var(--infra-ink);
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+@media (max-width: 1024px) {
+  .infraestrutura-header { min-height: 320px; }
+  .infraestrutura-container { padding-top: 3.75rem; }
+  .video-card { grid-template-columns: minmax(220px, 0.7fr) minmax(0, 1.3fr); }
+  .imagens-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .video-wrapper { min-height: 0; }
+}
+
+@media (max-width: 700px) {
+  .infraestrutura-header {
+    min-height: 300px;
+    padding: calc(var(--header-height, 76px) + 3rem) 1.4rem 3rem;
+    background-position: 58% center;
+  }
+  .infraestrutura-header-content { text-align: left; }
+  .infraestrutura-header h1 { font-size: clamp(2.35rem, 10vw, 3.3rem); }
+  .infraestrutura-container { padding: 3.25rem 1.25rem 1rem; }
+  .video-section { margin-bottom: 3.5rem; }
+  .video-card { grid-template-columns: 1fr; gap: 1.25rem; }
+  .video-intro { max-width: 560px; }
+  .video-lead { max-width: 520px; }
+  .video-wrapper { width: 100%; min-height: 0; }
+  .imagens-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+}
+
+@media (max-width: 480px) {
+  .imagens-grid { grid-template-columns: 1fr; }
+  .imagem-card img { aspect-ratio: 16 / 9; }
+  .imagem-card h3 { min-height: 54px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .imagem-card { transition: none; }
+}

@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from 'react';
 import cidadesPA from './data/cidades_pa.json';
 import cidadesMT from './data/cidades_mt.json';
 import './CidadesAtendidas.css';
+import './CidadesAtendidas-refresh.css';
 
 // remove duplicates that can appear in the source JSON files
 const uniqueCidadesPA = Array.from(new Set(cidadesPA));
@@ -71,7 +72,9 @@ function CidadesAtendidas() {
           return `style=${q}${cleanedContent}${q}`;
         });
 
-        container.innerHTML = cleaned;
+        const parsedSvg = new DOMParser().parseFromString(cleaned, 'image/svg+xml').documentElement;
+        if (!parsedSvg || parsedSvg.tagName.toLowerCase() !== 'svg') return;
+        container.replaceChildren(document.importNode(parsedSvg, true));
         // Force a small delay and then add class to trigger CSS transition
         setTimeout(() => {
           try { container.classList.add('visible'); } catch (e) { /* ignore */ }
@@ -246,20 +249,23 @@ function CidadesAtendidas() {
   }
 
   return (
-    <section id="cidades" className={`cidades-section fade-up ${active ? 'active' : ''}`}>
+    <section id="cidades" className={`cidades-section cidades-v2 fade-up ${active ? 'active' : ''}`}>
       <div className="cidades-bg" aria-hidden="true" />
       <div className="cidades-noise" aria-hidden="true" />
       
       <div className="container cidades-shell">
         <div className="cidades-header">
-          <span className="cidades-eyebrow">Cobertura Operacional</span>
-          <h2>Cidades atendidas</h2>
-          <p className="cidades-desc">Clique nos estados para visualizar todas as cidades onde operamos.</p>
+          <span className="cidades-eyebrow">Cobertura operacional</span>
+          <h2>Conectamos cidades no Pará e em Mato Grosso</h2>
+          <p className="cidades-desc">Explore as áreas de atendimento e encontre a cidade que procura.</p>
         </div>
 
         <div className="cidades-content">
-        <div className="cidades-map" aria-hidden="false">
-          <div className="svg-map" ref={svgRef}></div>
+        <div className="cidades-map" aria-label="Mapa interativo da cobertura">
+          <div className="coverage-map-head">
+            
+          </div>
+          <div className="svg-map" ref={svgRef} role="img" aria-label="Mapa do Brasil com Pará e Mato Grosso destacados"></div>
 
           {hoverInfo && (
             <div className="svg-tooltip" style={{ left: `${hoverInfo.x + 8}px`, top: `${hoverInfo.y - 24}px` }}>
@@ -270,11 +276,37 @@ function CidadesAtendidas() {
           {/* legend intentionally removed: map is shown centered initially */}
         </div>
 
-        <div className="cidades-lists" ref={listsRef} aria-hidden={active ? 'false' : 'true'}>
+        <div className="cidades-lists" ref={listsRef} aria-live="polite">
+
+          {!active && (
+            <div className="coverage-panel">
+              <span className="coverage-panel-eyebrow">Escolha uma região</span>
+              <h3>Onde sua carga precisa chegar?</h3>
+              <p>Selecione um estado para consultar as cidades atendidas.</p>
+              <div className="area-choices">
+                <button type="button" className="area-choice" onClick={() => setActive('PA')}>
+                  <span className="area-flag"><img src="/img/flags/para.svg" alt="" /></span>
+                  <span className="area-choice-copy"><strong>Pará</strong><small>PA · {uniqueCidadesPA.length} cidades</small></span>
+                  <span className="area-arrow" aria-hidden="true">→</span>
+                </button>
+                <button type="button" className="area-choice" onClick={() => setActive('MT')}>
+                  <span className="area-flag"><img src="/img/flags/mato-grosso.svg" alt="" /></span>
+                  <span className="area-choice-copy"><strong>Mato Grosso</strong><small>MT · {uniqueCidadesMT.length} cidades</small></span>
+                  <span className="area-arrow" aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
+          )}
 
           {active === 'PA' && (
             <div className={`city-block ${active === 'PA' ? 'highlight' : ''} ${switching && active === 'PA' ? 'entering' : ''} ${prevActive === 'PA' ? 'leaving' : ''}`} ref={paRef}>
-              <h3>Pará (PA)</h3>
+              <div className="city-block-heading">
+                <span className="coverage-panel-eyebrow">Estado selecionado</span>
+                <div className="city-block-state">
+                  <img className="state-flag" src="/img/flags/para.svg" alt="" />
+                  <h3>Pará <small>PA</small></h3>
+                </div>
+              </div>
               <div className="cidades-search">
                 <input
                   type="search"
@@ -314,7 +346,13 @@ function CidadesAtendidas() {
 
           {active === 'MT' && (
             <div className={`city-block ${active === 'MT' ? 'highlight' : ''} ${switching && active === 'MT' ? 'entering' : ''} ${prevActive === 'MT' ? 'leaving' : ''}`} ref={mtRef}>
-              <h3>Mato Grosso (MT)</h3>
+              <div className="city-block-heading">
+                <span className="coverage-panel-eyebrow">Estado selecionado</span>
+                <div className="city-block-state">
+                  <img className="state-flag" src="/img/flags/mato-grosso.svg" alt="" />
+                  <h3>Mato Grosso <small>MT</small></h3>
+                </div>
+              </div>
               <div className="cidades-search">
                 <input
                   type="search"

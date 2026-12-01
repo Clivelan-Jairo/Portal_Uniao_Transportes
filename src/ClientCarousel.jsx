@@ -16,7 +16,7 @@ const logos = [
   '/img/clientes/logo11.png',
 ];
 
-export default function ClientCarousel({ items = logos, speed = 60 }) {
+export default function ClientCarousel({ items = logos, speed = 36 }) {
   // speed: pixels per second
   const containerRef = useRef(null);
   const trackRef = useRef(null);
@@ -28,6 +28,11 @@ export default function ClientCarousel({ items = logos, speed = 60 }) {
     const track = trackRef.current;
     const container = containerRef.current;
     if (!track || !container) return;
+
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      track.style.transform = 'translateX(0)';
+      return;
+    }
 
     let lastTime = performance.now();
     let offset = 0;
@@ -66,13 +71,19 @@ export default function ClientCarousel({ items = logos, speed = 60 }) {
   }, [items, speed]);
 
   return (
-    <section className="clients-carousel" aria-label="Logos de clientes" ref={containerRef}>
-      <div className="carousel-track" ref={trackRef}>
-        {allItems.map((src, i) => (
-          <div className="carousel-item" key={`${src}:${i}`}>
-            <img src={src} alt={`Cliente ${i % items.length + 1}`} loading="lazy" />
-          </div>
-        ))}
+    <section className="clients-carousel" aria-labelledby="clients-title">
+      <div className="clients-heading">
+        <h2 id="clients-title">Empresas que confiam na União</h2>
+        <p>Relações de confiança que movem negócios e conectam regiões.</p>
+      </div>
+      <div className="clients-marquee" ref={containerRef}>
+        <div className="carousel-track" ref={trackRef}>
+          {allItems.map((src, i) => (
+            <div className="carousel-item" key={`${src}:${i}`} aria-hidden={i >= items.length ? 'true' : undefined}>
+              <img src={src} alt={i >= items.length ? '' : `Logo de cliente ${i + 1}`} loading="lazy" />
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

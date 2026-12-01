@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 100" role="img" aria-label="Bandeira de Mato Grosso">
+  <rect width="140" height="100" fill="#003DA5"/>
+  <path d="M70 8 132 50 70 92 8 50z" fill="#fff"/>
+  <circle cx="70" cy="50" r="24" fill="#168447"/>
+  <path d="m70 29 5.8 13.2 14.3 1.1-10.9 9.4 3.4 14-12.6-7.3-12.6 7.3 3.4-14-10.9-9.4 14.3-1.1z" fill="#FFD900"/>
+</svg>

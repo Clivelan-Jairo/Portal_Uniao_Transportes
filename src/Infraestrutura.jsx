@@ -1,4 +1,5 @@
 import './Infraestrutura.css';
+import './Infraestrutura-refresh.css';
 
 function Infraestrutura() {
   // 5 imagens para infraestrutura
@@ -10,7 +11,7 @@ function Infraestrutura() {
     },
     {
       id: 2,
-      title: 'Unidade 3❤️',
+      title: 'Unidade 3 Corações',
       src: '/img/infraestrutura/filial-3c.jpg'
     },
     {
@@ -30,10 +31,6 @@ function Infraestrutura() {
     }
   ];
 
-  // URL do vídeo YouTube (substitua pelo seu)
-  const videoId = 'dQw4w9WgXcQ';
-  const videoThumb = '/img/imagem-video.png';
-
   return (
     <section className="infraestrutura">
       {/* Header */}
@@ -42,8 +39,8 @@ function Infraestrutura() {
         <div className="infraestrutura-noise"></div>
         
         <div className="infraestrutura-header-content">
-          <h1>Nossa Infraestrutura</h1>
-          <p>Conheça nossas instalações e equipamentos</p>
+          <h1>Infraestrutura e unidades</h1>
+          <p>Conheça nossas unidades e a estrutura por trás de cada entrega.</p>
         </div>
       </div>
 
@@ -53,11 +50,10 @@ function Infraestrutura() {
         <div className="video-section">
           <h2>Vídeo Institucional</h2>
             <div className="video-card">
-              <div className="video-thumb-block">
-                <div className="video-thumb">
-                  <img src={videoThumb} alt="Imagem do vídeo institucional" loading="lazy" />
-                </div>
-                <p className="video-lead">Assista ao nosso vídeo institucional e venha fazer sua logística crescer.</p>
+              <div className="video-intro">
+                <span className="video-kicker">Por dentro da União</span>
+                <h3>Conheça nossa operação de perto</h3>
+                <p className="video-lead">Uma visão das nossas unidades e da rotina que conecta as operações dos nossos clientes.</p>
               </div>
 
               <div className="video-content">
@@ -75,11 +71,11 @@ function Infraestrutura() {
 
         {/* 5 Imagens lado a lado */}
         <div className="imagens-section">
-          <h2>Nossas Instalações</h2>
+          <h2>Unidades operacionais</h2>
           <div className="imagens-grid">
             {imagens.map((img) => (
               <div key={img.id} className="imagem-card">
-                <img src={img.src} alt={img.title} />
+                <img src={img.src} alt={img.title} loading="lazy" />
                 <h3>{img.title}</h3>
               </div>
             ))}

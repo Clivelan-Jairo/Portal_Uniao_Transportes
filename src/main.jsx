@@ -68,6 +68,9 @@ function scrollToHashWithOffset(delay = 60) {
 
   // tenta obter altura do header (a partir da var CSS ou elemento header)
   const getHeaderOffset = () => {
+    const target = el();
+    if (target && target.matches('#inicio, #unidades, #cidades, #servicos')) return 0;
+
     const headerHeightVar = getComputedStyle(document.documentElement).getPropertyValue('--header-height');
     let offset = 0;
     if (headerHeightVar) {

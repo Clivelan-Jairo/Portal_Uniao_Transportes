@@ -2,9 +2,9 @@ function Unidades() {
   return (
     <section id="unidades" className="units fade-up">
       <div className="page-title-container">
-        <h2>Nossas Unidades</h2>
+        <h2>Unidades de atendimento</h2>
       </div>
-      <p className="section-subtitle">Estamos Presentes no Paráe no Norte do Mato Grosso</p>
+      <p className="section-subtitle">Estamos Presentes no Pará e no Norte do Mato Grosso</p>
       <div className="units-content-wrapper">
         <div className="units-list-container">
           {/* Card Santarém */}

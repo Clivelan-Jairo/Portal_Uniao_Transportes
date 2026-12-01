@@ -20,8 +20,8 @@ html {
   -webkit-text-size-adjust: 100%; /* evita autotext-size em mobile */
   -ms-text-size-adjust: 100%;
   scroll-behavior: smooth;
-  /* garante que o scroll para anchors considere o header sticky e uma folga visual */
-  scroll-padding-top: calc(var(--header-height, 90px) + var(--anchor-gap, 24px));
+  /* O cabeçalho flutua sobre as seções e cada seção reserva espaço no próprio topo. */
+  scroll-padding-top: 0;
 }
 
 /* Garante um offset consistente para todos os elementos com id (alvos de âncora)
@@ -29,6 +29,14 @@ html {
 [id] {
   scroll-margin-top: calc(var(--header-height, 90px) + var(--anchor-gap, 24px));
   scroll-margin-block-start: calc(var(--header-height, 90px) + var(--anchor-gap, 24px));
+}
+
+#inicio,
+#unidades,
+#cidades,
+#servicos {
+  scroll-margin-top: 0 !important;
+  scroll-margin-block-start: 0 !important;
 }
 
 :target {
@@ -1151,7 +1159,7 @@ section h1, section h2, section h3,
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 4rem 2rem;
+  padding: calc(var(--header-height, 90px) + 1.5rem) 2rem 4rem;
   text-align: center;
   /* Gradiente estático, usando o mesmo gradiente da seção Início mas com uma posição fixa */
   background: linear-gradient(125deg, var(--cor-primaria), var(--cor-secundaria), var(--cor-destaque));

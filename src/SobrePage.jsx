@@ -9,7 +9,7 @@ function SobrePage() {
 
       <div className="container about-shell fade-up">
         <div className="about-header">
-          <span className="about-eyebrow">Nossa História</span>
+          <span className="about-eyebrow">A União Transportes</span>
           <h2>Servir o Pará,Promover resultados</h2>
           <p>Desde Santarém, crescemos para atender todas as cidades do Pará. Com presença em pontos estratégicos, priorizamos a cobertura completa do estado, com foco em segurança, eficiência e transparência — do rodoviário ao apoio multimodal.</p>
         </div>

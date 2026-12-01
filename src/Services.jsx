@@ -1,198 +1,131 @@
-import { useEffect, useRef } from 'react';
-import { FaTruck, FaBoxes, FaCheckCircle, FaShieldAlt, FaClock, FaArrowRight, FaRoad, FaChartLine } from 'react-icons/fa';
+import {
+  FaTruck,
+  FaBoxes,
+  FaCheckCircle,
+  FaShieldAlt,
+  FaClock,
+  FaRoad,
+  FaChartLine,
+  FaArrowRight
+} from 'react-icons/fa';
 import './Services.css';
+import './Services-refresh.css';
+
+const services = [
+  {
+    number: '01',
+    icon: FaTruck,
+    image: '/img/servicos/transporte-rodoviario.png',
+    imageAlt: 'Caminhão da União Transportes em uma rodovia ao entardecer',
+    title: 'Transporte rodoviário',
+    subtitle: 'Mobilidade eficiente por toda a região',
+    description: 'Frota e rotas estratégicas conectando a Amazônia e o Centro-Oeste.',
+    details: [
+      { icon: FaRoad, title: 'Rotas estratégicas', text: 'BR-163 e principais corredores logísticos' },
+      { icon: FaCheckCircle, title: 'Acompanhamento', text: 'Rastreamento da carga em tempo real' }
+    ]
+  },
+  {
+    number: '02',
+    icon: FaBoxes,
+    image: '/img/servicos/gestao-de-cargas.png',
+    imageAlt: 'Profissional conferindo checklist ao lado de um caminhão da União Transportes',
+    title: 'Gestão de cargas',
+    subtitle: 'Mais visibilidade para sua operação',
+    description: 'Controle integrado para acompanhar movimentações e apoiar decisões.',
+    details: [
+      { icon: FaChartLine, title: 'Relatórios', text: 'Visibilidade das operações e resultados' },
+      { icon: FaCheckCircle, title: 'Controle preciso', text: 'Registro das movimentações da carga' }
+    ]
+  },
+  {
+    number: '03',
+    icon: FaChartLine,
+    image: '/img/servicos/armazenagem-distribuicao.png',
+    imageAlt: 'Empilhadeira movimentando mercadorias para carregamento de caminhão em um armazém',
+    title: 'Armazenagem e distribuição',
+    subtitle: 'Estrutura para receber e distribuir',
+    description: 'Processos padronizados para receber, controlar e distribuir cargas.',
+    details: [
+      { icon: FaCheckCircle, title: 'Gestão de estoque', text: 'Controle organizado de mercadorias' },
+      { icon: FaShieldAlt, title: 'Segurança', text: 'Estruturas preparadas e monitoradas' }
+    ]
+  }
+];
+
+const assurances = [
+  { icon: FaShieldAlt, label: 'Cargas seguradas' },
+  { icon: FaClock, label: 'Prazos acompanhados' },
+  { icon: FaCheckCircle, label: 'Rastreamento 24/7' }
+];
 
 function Services() {
-  const containerRef = useRef(null);
-
-  useEffect(() => {
-    const root = containerRef.current;
-    if (!root || typeof IntersectionObserver === 'undefined') return;
-
-    const cards = Array.from(root.querySelectorAll('.service-card'));
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('in-view');
-          }
-        });
-      },
-      { root: null, rootMargin: '0px 0px -10% 0px', threshold: 0.12 }
-    );
-
-    cards.forEach((c) => obs.observe(c));
-    return () => obs.disconnect();
-  }, []);
-  const features = [
-    { icon: FaShieldAlt, label: 'Cargas Seguradas' },
-    { icon: FaClock, label: 'Prazos Cumpridos' },
-    { icon: FaCheckCircle, label: 'Rastreamento 24/7' }
-  ];
-
   return (
-    <section id="servicos" className="services">
-      <div className="services-bg" aria-hidden="true" />
-      <div className="services-noise" aria-hidden="true" />
-      
-      <div className="container services-shell">
-        {/* HEADER */}
-        <div className="services-header">
-          <div className="header-top">
-            <span className="services-eyebrow">Soluções Completas</span>
-            <h2>Soluções logísticas integradas</h2>
+    <section id="servicos" className="services services-v2">
+      <div className="services-v2-glow" aria-hidden="true" />
+
+      <div className="container services-v2-shell">
+        <header className="services-v2-header">
+          <div className="services-v2-copy">
+            <span className="services-v2-eyebrow">Soluções integradas</span>
+            <h2>A logística certa para cada etapa</h2>
+            <p>Da coleta à entrega, conectamos transporte, gestão e estrutura para dar mais clareza à sua operação.</p>
           </div>
-          <p className="header-desc">Da coleta à entrega, nossa operação garante segurança, eficiência e transparência em cada etapa</p>
-          
-          {/* Features em grid */}
-          <div className="features-grid">
-            {features.map((Feature, idx) => (
-              <div key={idx} className="feature-item">
-                <Feature.icon />
-                <span>{Feature.label}</span>
+
+          <div className="services-assurances" aria-label="Compromissos da operação">
+            {assurances.map(({ icon: Icon, label }) => (
+              <div className="assurance-item" key={label}>
+                <Icon aria-hidden="true" />
+                <span>{label}</span>
               </div>
             ))}
           </div>
+        </header>
+
+        <div className="services-v2-grid">
+          {services.map(({ number, icon: Icon, image, imageAlt, title, subtitle, description, details }) => (
+            <article className="service-v2-card" key={number}>
+              <div className="service-v2-media">
+                <img src={image} alt={imageAlt} loading="lazy" />
+              </div>
+              <div className="service-v2-content">
+                <div className="service-v2-heading-row">
+                  <span className="service-v2-icon"><Icon aria-hidden="true" /></span>
+                  <div>
+                    <h3>{title}</h3>
+                    <p className="service-v2-subtitle">{subtitle}</p>
+                  </div>
+                </div>
+                <p className="service-v2-description">{description}</p>
+
+                <ul className="service-v2-details">
+                  {details.map(({ icon: DetailIcon, title: detailTitle }) => (
+                    <li key={detailTitle}>
+                      <DetailIcon aria-hidden="true" />
+                      <strong>{detailTitle}</strong>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </article>
+          ))}
         </div>
 
-        {/* SERVICES CARDS */}
-        <div className="cards" ref={containerRef}>
-          {/* CARD 1: Transporte Rodoviário */}
-          <article className="service-card primary">
-            <div className="card-header">
-              <div className="card-icon-circle transport">
-                <FaTruck />
-              </div>
-              <div className="card-title-section">
-                <h3>Transporte Rodoviário</h3>
-                <p className="card-subtitle">Mobilidade eficiente por toda região</p>
-              </div>
-            </div>
-
-            <div className="card-content">
-              <div className="card-description">
-                <p>Operamos uma frota moderna com cobertura estratégica nas principais rotas da Amazônia e Centro-Oeste.</p>
-              </div>
-
-              <div className="card-features">
-                <div className="feature">
-                  <FaRoad className="feature-icon" />
-                  <div>
-                    <h4>Rotas Otimizadas</h4>
-                    <p>BR-163 e corredores logísticos principais</p>
-                  </div>
-                </div>
-                <div className="feature">
-                  <FaCheckCircle className="feature-icon" />
-                  <div>
-                    <h4>Monitoramento Total</h4>
-                    <p>Rastreamento em tempo real de sua carga</p>
-                  </div>
-                </div>
-                <div className="feature">
-                  <FaTruck className="feature-icon" />
-                  <div>
-                    <h4>Frota Moderna</h4>
-                    <p>Eficiência em movimento</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          {/* CARD 2: Gestão de Cargas */}
-          <article className="service-card secondary">
-            <div className="card-header">
-              <div className="card-icon-circle control">
-                <FaBoxes />
-              </div>
-              <div className="card-title-section">
-                <h3>Gestão de Cargas</h3>
-                <p className="card-subtitle">Controle total de sua operação</p>
-              </div>
-            </div>
-
-            <div className="card-content">
-              <div className="card-description">
-                <p>Sistema integrado para monitoramento, controle e otimização de todas as suas operações logísticas.</p>
-              </div>
-
-              <div className="card-features">
-                <div className="feature">
-                  <FaChartLine className="feature-icon" />
-                  <div>
-                    <h4>Relatórios Detalhados</h4>
-                    <p>Visibilidade completa de suas operações</p>
-                  </div>
-                </div>
-                <div className="feature">
-                  <FaCheckCircle className="feature-icon" />
-                  <div>
-                    <h4>Controle Preciso</h4>
-                    <p>Registro e acompanhamento de movimentações</p>
-                  </div>
-                </div>
-                <div className="feature">
-                  <FaClock className="feature-icon" />
-                  <div>
-                    <h4>Suporte 24/7</h4>
-                    <p>Equipe disponível quando você precisar</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          {/* CARD 3: Logística */}
-          <article className="service-card tertiary">
-            <div className="card-header">
-              <div className="card-icon-circle storage">
-                <FaChartLine />
-              </div>
-              <div className="card-title-section">
-                <h3>Logística</h3>
-                <p className="card-subtitle">Soluções logísticas completas</p>
-              </div>
-            </div>
-
-            <div className="card-content">
-              <div className="card-description">
-                <p>Infraestrutura moderna com processos padronizados para receber, controlar e distribuir suas cargas com segurança.</p>
-              </div>
-
-              <div className="card-features">
-                <div className="feature">
-                  <FaCheckCircle className="feature-icon" />
-                  <div>
-                    <h4>Controle Total</h4>
-                    <p>Gestão de estoque otimizada</p>
-                  </div>
-                </div>
-                <div className="feature">
-                  <FaShieldAlt className="feature-icon" />
-                  <div>
-                    <h4>Segurança</h4>
-                    <p>Estruturas preparadas e monitoradas</p>
-                  </div>
-                </div>
-                <div className="feature">
-                  <FaChartLine className="feature-icon" />
-                  <div>
-                    <h4>Redução de Custos</h4>
-                    <p>Operações inteligentes e eficientes</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          {/* CTA SECTION */}
-          <div className="services-cta">
-            <h3>Pronto para melhorar sua logística?</h3>
-            <p>Solicite uma consultoria gratuita e descubra como podemos otimizar sua operação</p>
-            <a href="https://wa.me/5593992040474?text=Gostaria%20de%20solicitar%20uma%20consultoria%20gratuita%20para%20melhorar%20minha%20log%C3%ADstica" target="_blank" rel="noopener noreferrer" className="cta-primary-btn">Solicitar Consultoria</a>
+        <aside className="services-v2-cta">
+          <div>
+            <span className="services-v2-cta-label">Vamos conversar?</span>
+            <h3>Encontre a solução para sua operação</h3>
+            <p>Fale com a equipe e conte o que sua logística precisa.</p>
           </div>
-        </div>
+          <a
+            href="https://wa.me/5593992040474?text=Gostaria%20de%20solicitar%20uma%20consultoria%20para%20minha%20opera%C3%A7%C3%A3o%20log%C3%ADstica"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="services-v2-cta-button"
+          >
+            Solicitar atendimento <FaArrowRight aria-hidden="true" />
+          </a>
+        </aside>
       </div>
     </section>
   );
