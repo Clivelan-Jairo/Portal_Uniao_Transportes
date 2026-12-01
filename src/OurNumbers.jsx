@@ -60,7 +60,9 @@ export default function OurNumbers() {
       } else {
         setIsVisible(false);
       }
-    }, { threshold: 0.12 });
+    // A seção pode ser mais alta que a área visível em celulares. Um limiar
+    // percentual maior pode impedir que a animação seja ativada nesses casos.
+    }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
     observer.observe(section);
     return () => observer.disconnect();
   }, []);
